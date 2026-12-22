@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STORMSTRIKE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+
+    <!-- MAIN MENU -->
+    <div id="menu" class="overlay active">
+      <div class="menu-bg">
+        <div class="menu-glow"></div>
+        <div class="menu-grid"></div>
+      </div>
+      <div class="menu-content">
+        <div class="brand">
+          <div class="brand-kicker">DROP IN. GEAR UP. OUTLAST.</div>
+          <h1 class="brand-title">
+            <span class="brand-storm">STORM</span><span class="brand-strike">STRIKE</span>
+          </h1>
+          <div class="brand-sub">A BATTLE ROYALE FOR THE WEB</div>
+        </div>
+
+        <div class="menu-panels">
+          <div class="menu-left">
+            <div class="panel-title">SELECT MODE</div>
+            <button class="mode-btn selected" data-mode="solo">
+              <div class="mode-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+              </div>
+              <div class="mode-text">
+                <div class="mode-name">LAST ONE STANDING</div>
+                <div class="mode-desc">Solo. 20 fighters. One survivor.</div>
+              </div>
+              <div class="mode-tag">SOLO</div>
+            </button>
+            <button class="mode-btn" data-mode="teams">
+              <div class="mode-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M17 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M14.5 14.5c2.2 0 4.5 1.5 4.5 4.5"/></svg>
+              </div>
+              <div class="mode-text">
+                <div class="mode-name">SQUAD STRIKE</div>
+                <div class="mode-desc">4 teams of 5. Fight for your squad.</div>
+              </div>
+              <div class="mode-tag">TEAMS</div>
+            </button>
+            <button class="mode-btn" data-mode="multi">
+              <div class="mode-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h10v8H4z"/><path d="M10 14l2 4h6V8h-4"/><circle cx="8" cy="10" r="1.5"/></svg>
+              </div>
+              <div class="mode-text">
+                <div class="mode-name">LOCAL MULTIPLAYER</div>
+                <div class="mode-desc">Host or join a LAN match with friends.</div>
+              </div>
+              <div class="mode-tag">LAN</div>
+            </button>
+
+            <div class="name-row">
+              <label class="name-label" for="playerName">CALLSIGN</label>
+              <input id="playerName" class="name-input" type="text" maxlength="16" placeholder="STRIKER" />
+            </div>
+
+            <button id="playBtn" class="play-btn">
+              <span class="play-btn-text">DROP IN</span>
+              <span class="play-btn-arrow">▶</span>
+            </button>
+            <div class="menu-hint">WASD move · Mouse aim · Click shoot · E pick up · R reload · 1/2 weapons · Shift sprint</div>
+          </div>
+
+          <div class="menu-right" id="multiPanel">
+            <div class="panel-title">LAN LOBBY</div>
+            <div class="lobby-block">
+              <div class="lobby-label">HOST A MATCH</div>
+              <p class="lobby-text">Start a server on this machine, then share your local IP with friends on the same network.</p>
+              <div class="lobby-row">
+                <select id="hostMode" class="lobby-select">
+                  <option value="solo">Last One Standing</option>
+                  <option value="teams">Squad Strike (Teams)</option>
+                </select>
+                <button id="hostBtn" class="secondary-btn">CREATE LOBBY</button>
+              </div>
+            </div>
+            <div class="lobby-divider"><span>OR JOIN</span></div>
+            <div class="lobby-block">
+              <div class="lobby-label">JOIN A MATCH</div>
+              <p class="lobby-text">Enter the host's address (example: <span class="mono">192.168.1.20:3000</span>).</p>
+              <div class="lobby-row">
+                <input id="joinAddress" class="name-input lobby-input" type="text" placeholder="HOST IP:3000" />
+                <button id="joinBtn" class="secondary-btn">JOIN</button>
+              </div>
+            </div>
+            <div id="lobbyStatus" class="lobby-status">Multiplayer uses your local network. No internet server required.</div>
+            <div id="lobbyRoom" class="lobby-room hidden">
+              <div class="lobby-room-header">
+                <div>
+                  <div class="lobby-label">LOBBY</div>
+                  <div id="lobbyRoomInfo" class="lobby-room-info">Room -</div>
+                </div>
+                <button id="readyBtn" class="secondary-btn small">READY UP</button>
+              </div>
+              <div id="lobbyPlayers" class="lobby-players"></div>
+              <div class="lobby-room-footer">
+                <div id="lobbyRoomHint" class="lobby-text">Host can start when everyone is ready.</div>
+                <button id="startMatchBtn" class="play-btn small hidden"><span class="play-btn-text">START MATCH</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-footer">
+          <span>v1.0</span>
+          <span class="dot">•</span>
+          <span>Built for the browser</span>
+          <span class="dot">•</span>
+          <span id="serverBadge" class="server-badge offline">SERVER: OFFLINE (solo bots available)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="hud-stat">
+            <div class="hud-stat-label">ALIVE</div>
+            <div id="hudAlive" class="hud-stat-value">20</div>
+          </div>
+          <div class="hud-stat">
+            <div class="hud-stat-label">KILLS</div>
+            <div id="hudKills" class="hud-stat-value">0</div>
+          </div>
+          <div id="hudTeamStat" class="hud-stat hidden">
+            <div class="hud-stat-label">YOUR SQUAD</div>
+            <div id="hudTeamAlive" class="hud-stat-value">5</div>
+          </div>
+        </div>
+        <div class="hud-center">
+          <div class="hud-mode" id="hudMode">LAST ONE STANDING</div>
+          <div id="hudStormTimer" class="hud-storm-timer">STORM SHRINKING IN 0:45</div>
+        </div>
+        <div class="hud-right">
+          <div class="minimap-wrap">
+            <canvas id="minimap" width="180" height="180"></canvas>
+            <div class="minimap-label">MAP</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="killFeed" class="kill-feed"></div>
+      <div id="pickupToast" class="pickup-toast"></div>
+      <div id="stormWarning" class="storm-warning hidden">⚠ YOU ARE IN THE STORM</div>
+
+      <div class="hud-bottom">
+        <div class="hud-health-block">
+          <div class="health-row">
+            <span class="health-label">HP</span>
+            <div class="health-bar-bg">
+              <div id="healthBar" class="health-bar-fill" style="width:100%"></div>
+              <div class="health-bar-gloss"></div>
+            </div>
+            <span id="healthText" class="health-value">100</span>
+          </div>
+          <div class="health-row shield">
+            <span class="health-label">SH</span>
+            <div class="health-bar-bg shield">
+              <div id="shieldBar" class="health-bar-fill shield" style="width:0%"></div>
+              <div class="health-bar-gloss"></div>
+            </div>
+            <span id="shieldText" class="health-value">0</span>
+          </div>
+        </div>
+
+        <div class="hud-weapon-block">
+          <div class="weapon-slots">
+            <div id="weaponSlot1" class="weapon-slot active">
+              <div class="weapon-slot-num">1</div>
+              <div class="weapon-slot-name" id="weaponName1">RIFLE</div>
+              <div class="weapon-slot-ammo" id="weaponAmmo1">30/90</div>
+            </div>
+            <div id="weaponSlot2" class="weapon-slot">
+              <div class="weapon-slot-num">2</div>
+              <div class="weapon-slot-name" id="weaponName2">SHOTGUN</div>
+              <div class="weapon-slot-ammo" id="weaponAmmo2">6/24</div>
+            </div>
+          </div>
+          <div class="ammo-display">
+            <span id="ammoCurrent" class="ammo-current">30</span>
+            <span class="ammo-sep">/</span>
+            <span id="ammoReserve" class="ammo-reserve">90</span>
+          </div>
+        </div>
+
+        <div class="hud-inventory">
+          <div class="inv-item"><span class="inv-key">E</span><span class="inv-label">PICK UP</span></div>
+          <div class="inv-item"><span class="inv-key">R</span><span class="inv-label">RELOAD</span></div>
+          <div class="inv-item"><span class="inv-count" id="medCount">1</span><span class="inv-label">MEDKIT [Q]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- END SCREEN -->
+    <div id="endScreen" class="overlay hidden">
+      <div class="end-card">
+        <div id="endBanner" class="end-banner defeat">ELIMINATED</div>
+        <h2 id="endTitle" class="end-title">BETTER LUCK NEXT DROP</h2>
+        <p id="endSubtitle" class="end-subtitle">You placed #12 in Last One Standing.</p>
+        <div class="end-stats">
+          <div class="end-stat">
+            <div class="end-stat-value" id="endKills">0</div>
+            <div class="end-stat-label">KILLS</div>
+          </div>
+          <div class="end-stat">
+            <div class="end-stat-value" id="endDamage">0</div>
+            <div class="end-stat-label">DAMAGE</div>
+          </div>
+          <div class="end-stat">
+            <div class="end-stat-value" id="endSurvived">0:00</div>
+            <div class="end-stat-label">SURVIVED</div>
+          </div>
+          <div class="end-stat">
+            <div class="end-stat-value" id="endPlace">#-</div>
+            <div class="end-stat-label">PLACEMENT</div>
+          </div>
+        </div>
+        <div class="end-actions">
+          <button id="playAgainBtn" class="play-btn"><span class="play-btn-text">PLAY AGAIN</span></button>
+          <button id="backMenuBtn" class="secondary-btn">BACK TO MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
